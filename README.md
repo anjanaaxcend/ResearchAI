@@ -1,6 +1,19 @@
 # 🔬 ResearchAI — Citation-Backed Research Assistant
 
-ResearchAI is a custom research assistant designed to search, analyze, and synthesize answers directly from your private document library (PDF, DOCX, and TXT files) with guaranteed accuracy and precise source citations.
+ResearchAI is an interactive research tool designed to analyze private document libraries (PDF, DOCX, and TXT files) and provide precise, hallucination-free answers backed by verifiable source citations. 
+
+It is designed for researchers, students, and professionals who need to extract facts from large documents quickly and with absolute trust.
+
+---
+
+## Key Features
+
+* **Simple Document Upload:** Drag-and-drop your research papers, legal documents, manuals, or notes in PDF, Word (DOCX), or plain text format.
+* **Intelligent Q&A:** Ask any research question, and the tool will analyze all uploaded files to formulate a synthesized answer.
+* **Verified Sources (Citations):** Every factual claim is cited inline (e.g. `[Source 1]`). Click on any source to view the exact snippet retrieved from your document.
+* **Follow-up Suggestions:** Dynamically generates relevant follow-up questions based on the answer to guide your next research steps.
+* **Research History:** Tracks your past questions, answers, and confidence levels, allowing you to load and review previous sessions instantly.
+* **Markdown Export:** Export your answers and citations as a formatted `.md` file for easy reporting or note-taking.
 
 ---
 
