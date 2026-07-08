@@ -11,6 +11,9 @@ import {
   suggestQuestions,
   listDocuments,
   fetchDocumentKeywords,
+  loginUser,
+  registerUser,
+  logoutUser,
   type Document,
   type ResearchResult,
   type Session,
@@ -244,6 +247,14 @@ function SuggestedQuestions({
 
 // ── Main Page ──────────────────────────────────────────────────────────
 export default function ResearchPage() {
+  const [token, setToken]               = useState<string | null>(null);
+  const [currentUsername, setCurrentUsername] = useState<string>("");
+  const [authMode, setAuthMode]         = useState<"login" | "register">("login");
+  const [authUsername, setAuthUsername] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authLoading, setAuthLoading]   = useState(false);
+  const [authError, setAuthError]       = useState<string | null>(null);
+
   const [question, setQuestion]         = useState("");
   const [documents, setDocuments]       = useState<Document[]>([]);
   const [result, setResult]             = useState<ResearchResult | null>(null);
@@ -268,8 +279,20 @@ export default function ResearchPage() {
   const rafFlushRef   = useRef<number | null>(null);
   const pendingTokens = useRef("");
 
-  // Boot
+  // Initialize token from localStorage on mount
   useEffect(() => {
+    const t = localStorage.getItem("research_ai_token");
+    const u = localStorage.getItem("research_ai_username");
+    if (t && u) {
+      setToken(t);
+      setCurrentUsername(u);
+    }
+  }, []);
+
+  // Load user-scoped data when token changes
+  useEffect(() => {
+    if (!token) return;
+
     const loadDocs = () =>
       listDocuments()
         .then((res) => setDocuments(res.documents))
@@ -293,7 +316,49 @@ export default function ResearchPage() {
     fetchSessions(15)
       .then((r) => setSessions(r.sessions))
       .catch(() => {});
+  }, [token]);
+
+  const handleLogout = useCallback(() => {
+    logoutUser();
+    setToken(null);
+    setCurrentUsername("");
+    setDocuments([]);
+    setSessions([]);
+    setResult(null);
+    setStreamingAnswer(null);
+    setPhase("idle");
   }, []);
+
+  const handleAuthSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authUsername.trim() || !authPassword.trim()) {
+      setAuthError("Username and password are required.");
+      return;
+    }
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      if (authMode === "login") {
+        const res = await loginUser(authUsername, authPassword);
+        setToken(res.access_token);
+        setCurrentUsername(res.username);
+        setAuthUsername("");
+        setAuthPassword("");
+      } else {
+        await registerUser(authUsername, authPassword);
+        // Automatically log in after registration
+        const res = await loginUser(authUsername, authPassword);
+        setToken(res.access_token);
+        setCurrentUsername(res.username);
+        setAuthUsername("");
+        setAuthPassword("");
+      }
+    } catch (err: any) {
+      setAuthError(err.message || "Authentication failed.");
+    } finally {
+      setAuthLoading(false);
+    }
+  }, [authMode, authUsername, authPassword]);
 
   // Upload
   const handleUpload = useCallback(async (files: FileList | null) => {
@@ -446,6 +511,90 @@ export default function ResearchPage() {
 
   const isOnline = health?.status === "ok";
 
+  if (!token) {
+    return (
+      <div className="auth-shell" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", position: "relative", overflow: "hidden", background: "radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%)", fontFamily: "var(--font-sans)" }}>
+        {/* background effects */}
+        <div className="bg-circles" aria-hidden="true" />
+        
+        <div className="auth-card" style={{ background: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(255, 255, 255, 0.08)", backdropFilter: "blur(16px)", borderRadius: "16px", padding: "40px", width: "400px", zIndex: 10, boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.37)" }}>
+          <div className="header-logo" style={{ marginBottom: "30px", justifyContent: "center", display: "flex", alignItems: "center", gap: 10 }}>
+            <div className="logo-icon" aria-hidden="true" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent-cyan)" }}><IconLogo /></div>
+            <div>
+              <div className="logo-text" style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.5px", color: "var(--text-primary)" }}>ResearchAI</div>
+              <div className="logo-sub" style={{ fontSize: 11, color: "var(--text-muted)" }}>Citation-Backed Research Assistant</div>
+            </div>
+          </div>
+
+          <form onSubmit={handleAuthSubmit} style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
+            <h2 style={{ fontSize: "18px", fontWeight: 600, color: "var(--text-primary)", marginBottom: "5px", textAlign: "center" }}>
+              {authMode === "login" ? "Sign In" : "Create Account"}
+            </h2>
+
+            {authError && (
+              <div style={{ color: "#fca5a5", background: "rgba(239, 68, 68, 0.15)", border: "1px solid rgba(239, 68, 68, 0.3)", borderRadius: "8px", padding: "10px", fontSize: "13px" }}>
+                {authError}
+              </div>
+            )}
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              <label htmlFor="auth-username" style={{ fontSize: "11px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Username</label>
+              <input
+                id="auth-username"
+                type="text"
+                placeholder="Enter username"
+                value={authUsername}
+                onChange={(e) => setAuthUsername(e.target.value)}
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", padding: "12px", color: "var(--text-primary)", fontSize: "14px", outline: "none", transition: "all 0.2s" }}
+                onFocus={(e) => { e.target.style.borderColor = "var(--accent-cyan)"; e.target.style.background = "rgba(255,255,255,0.06)"; }}
+                onBlur={(e) => { e.target.style.borderColor = "rgba(255,255,255,0.1)"; e.target.style.background = "rgba(255,255,255,0.04)"; }}
+              />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              <label htmlFor="auth-password" style={{ fontSize: "11px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Password</label>
+              <input
+                id="auth-password"
+                type="password"
+                placeholder="Enter password"
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", padding: "12px", color: "var(--text-primary)", fontSize: "14px", outline: "none", transition: "all 0.2s" }}
+                onFocus={(e) => { e.target.style.borderColor = "var(--accent-cyan)"; e.target.style.background = "rgba(255,255,255,0.06)"; }}
+                onBlur={(e) => { e.target.style.borderColor = "rgba(255,255,255,0.1)"; e.target.style.background = "rgba(255,255,255,0.04)"; }}
+              />
+            </div>
+
+            <button
+               type="submit"
+               disabled={authLoading}
+               style={{ background: "linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%)", border: "none", borderRadius: "8px", padding: "14px", color: "#ffffff", fontWeight: 600, cursor: "pointer", transition: "all 0.3s ease", marginTop: "10px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+            >
+              {authLoading ? (
+                 <div className="spinner" style={{ width: 14, height: 14, border: "2px solid rgba(255,255,255,0.2)", borderTopColor: "#fff", borderRadius: "50%" }} />
+              ) : (
+                authMode === "login" ? "Sign In" : "Sign Up"
+              )}
+            </button>
+
+            <div style={{ textAlign: "center", marginTop: "15px", fontSize: "13px" }}>
+              <span style={{ color: "var(--text-muted)" }}>
+                {authMode === "login" ? "New to ResearchAI? " : "Already have an account? "}
+              </span>
+              <button
+                type="button"
+                onClick={() => { setAuthMode(authMode === "login" ? "register" : "login"); setAuthError(null); }}
+                style={{ background: "none", border: "none", color: "var(--accent-cyan)", cursor: "pointer", fontWeight: 500, padding: 0 }}
+              >
+                {authMode === "login" ? "Create an account" : "Sign in here"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   // ════════════════════════════════════════════════════════════════
   return (
     <div className="app-shell">
@@ -461,7 +610,44 @@ export default function ResearchPage() {
             <div className="logo-sub">Document Q&amp;A with Citations</div>
           </div>
         </div>
-        <div className="header-stats">
+        <div className="header-stats" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {/* Authenticated user indicator */}
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, background: "rgba(255,255,255,0.04)", padding: "5px 10px", borderRadius: "6px", border: "1px solid rgba(255,255,255,0.06)", color: "var(--text-primary)" }}>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--accent-cyan)" }}>
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span>{currentUsername}</span>
+          </div>
+
+          <button
+            onClick={handleLogout}
+            title="Log Out"
+            style={{
+              background: "rgba(239, 68, 68, 0.08)",
+              border: "1px solid rgba(239, 68, 68, 0.2)",
+              borderRadius: "6px",
+              color: "#fca5a5",
+              fontSize: 11,
+              fontFamily: "var(--font-sans)",
+              padding: "5px 10px",
+              cursor: "pointer",
+              transition: "all 0.2s ease"
+            }}
+            onMouseEnter={e => {
+              (e.currentTarget as HTMLButtonElement).style.background = "rgba(239, 68, 68, 0.2)";
+              (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(239, 68, 68, 0.5)";
+              (e.currentTarget as HTMLButtonElement).style.color = "#ef4444";
+            }}
+            onMouseLeave={e => {
+              (e.currentTarget as HTMLButtonElement).style.background = "rgba(239, 68, 68, 0.08)";
+              (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(239, 68, 68, 0.2)";
+              (e.currentTarget as HTMLButtonElement).style.color = "#fca5a5";
+            }}
+          >
+            Logout
+          </button>
+
           <div className="stat-pill">
             <span className="dot" style={{ background: isOnline ? "var(--accent-green)" : "var(--accent-red)" }} />
             {isOnline ? "Connected" : "Offline"}

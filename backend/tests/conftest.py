@@ -102,6 +102,7 @@ def test_app_client(mock_agent, temp_db):
     """Fixture that provides a FastAPI TestClient with mocked agent and database singletons."""
     import main
     from fastapi.testclient import TestClient
+    from auth import get_current_user
     
     # Store originals
     orig_agent = main.agent
@@ -111,10 +112,14 @@ def test_app_client(mock_agent, temp_db):
     main.agent = mock_agent
     main.db = temp_db
     
+    # Override authentication dependency during testing
+    main.app.dependency_overrides[get_current_user] = lambda: "test_user"
+    
     # Create test client
     client = TestClient(main.app)
     yield client
     
-    # Restore originals
+    # Restore overrides and originals
+    main.app.dependency_overrides.pop(get_current_user, None)
     main.agent = orig_agent
     main.db = orig_db

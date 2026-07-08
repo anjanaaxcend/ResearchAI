@@ -95,7 +95,7 @@ def test_research_stream_endpoint(test_app_client, mock_agent):
     assert any("data:" in line for line in lines)
 
 def test_sessions_endpoints(test_app_client, temp_db):
-    sid = temp_db.save_research("Q", "A", [], session_id="session1")
+    sid = temp_db.save_research("Q", "A", [], session_id="session1", username="test_user")
     
     # List sessions
     response = test_app_client.get("/api/sessions")
@@ -135,3 +135,41 @@ def test_document_keywords_endpoint(test_app_client, mock_agent):
     # Keywords count checks
     doc1_kws = [item["word"] for item in data["keywords"]["doc1.txt"]]
     assert "learning" in doc1_kws or "machine" in doc1_kws
+
+def test_auth_register_and_login_flow(test_app_client, temp_db):
+    # 1. Register user
+    reg_response = test_app_client.post("/api/auth/register", json={"username": "bob", "password": "securepassword123"})
+    assert reg_response.status_code == 200
+    assert "registered successfully" in reg_response.json()["message"]
+    
+    # 2. Login user successfully
+    login_response = test_app_client.post("/api/auth/login", json={"username": "bob", "password": "securepassword123"})
+    assert login_response.status_code == 200
+    login_data = login_response.json()
+    assert "access_token" in login_data
+    assert login_data["username"] == "bob"
+    
+    # 3. Login with wrong password
+    bad_login = test_app_client.post("/api/auth/login", json={"username": "bob", "password": "wrongpassword"})
+    assert bad_login.status_code == 401
+    
+    # 4. Register duplicate user
+    dup_reg = test_app_client.post("/api/auth/register", json={"username": "bob", "password": "anotherpassword"})
+    assert dup_reg.status_code == 400
+    assert "already exists" in dup_reg.json()["detail"]
+
+def test_auth_enforced_when_not_overridden(test_app_client):
+    import main
+    from auth import get_current_user
+    
+    # Temporarily remove dependency override
+    main.app.dependency_overrides.pop(get_current_user, None)
+    
+    try:
+        # Accessing protected endpoint without Bearer header should fail with 403 Forbidden (by HTTPBearer)
+        response = test_app_client.get("/api/documents")
+        assert response.status_code == 403
+    finally:
+        # Restore dependency override
+        main.app.dependency_overrides[get_current_user] = lambda: "test_user"
+

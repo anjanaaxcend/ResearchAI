@@ -50,6 +50,57 @@ export interface HealthStatus {
 
 // ── API calls ──────────────────────────────────────────────────────────
 
+function getAuthHeaders(headers: Record<string, string> = {}): Record<string, string> {
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("research_ai_token");
+    if (token) {
+      return {
+        ...headers,
+        "Authorization": `Bearer ${token}`
+      };
+    }
+  }
+  return headers;
+}
+
+export async function loginUser(username: string, password: string): Promise<{ access_token: string; username: string }> {
+  const res = await fetch(`${API_BASE}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Login failed");
+  }
+  const data = await res.json();
+  if (typeof window !== "undefined") {
+    localStorage.setItem("research_ai_token", data.access_token);
+    localStorage.setItem("research_ai_username", data.username);
+  }
+  return data;
+}
+
+export async function registerUser(username: string, password: string): Promise<{ message: string }> {
+  const res = await fetch(`${API_BASE}/api/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Registration failed");
+  }
+  return res.json();
+}
+
+export function logoutUser(): void {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("research_ai_token");
+    localStorage.removeItem("research_ai_username");
+  }
+}
+
 export async function fetchHealth(): Promise<HealthStatus> {
   const res = await fetch(`${API_BASE}/api/health`);
   if (!res.ok) throw new Error("Backend unreachable");
@@ -61,6 +112,7 @@ export async function uploadDocuments(files: File[]): Promise<UploadResult> {
   files.forEach((f) => form.append("files", f));
   const res = await fetch(`${API_BASE}/api/upload`, {
     method: "POST",
+    headers: getAuthHeaders(),
     body: form,
   });
   if (!res.ok) {
@@ -76,7 +128,7 @@ export async function researchQuestion(
 ): Promise<ResearchResult> {
   const res = await fetch(`${API_BASE}/api/research`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ question, top_k: topK }),
   });
   if (!res.ok) {
@@ -96,7 +148,7 @@ export async function researchStream(
 ): Promise<ResearchResult> {
   const res = await fetch(`${API_BASE}/api/research/stream`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ question, top_k: topK }),
   });
   if (!res.ok) {
@@ -142,7 +194,9 @@ export async function researchStream(
 }
 
 export async function listDocuments(): Promise<{ documents: Document[] }> {
-  const res = await fetch(`${API_BASE}/api/documents`);
+  const res = await fetch(`${API_BASE}/api/documents`, {
+    headers: getAuthHeaders(),
+  });
   if (!res.ok) throw new Error("Failed to fetch documents");
   return res.json();
 }
@@ -151,7 +205,9 @@ export async function fetchDocumentKeywords(): Promise<{
   keywords: Record<string, { word: string; count: number }[]>;
 }> {
   try {
-    const res = await fetch(`${API_BASE}/api/documents/keywords`);
+    const res = await fetch(`${API_BASE}/api/documents/keywords`, {
+      headers: getAuthHeaders(),
+    });
     if (!res.ok) return { keywords: {} };
     return res.json();
   } catch {
@@ -160,7 +216,10 @@ export async function fetchDocumentKeywords(): Promise<{
 }
 
 export async function clearDocuments(): Promise<void> {
-  await fetch(`${API_BASE}/api/documents`, { method: "DELETE" });
+  await fetch(`${API_BASE}/api/documents`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+  });
 }
 
 export async function deleteDocument(
@@ -168,7 +227,10 @@ export async function deleteDocument(
 ): Promise<{ documents: Document[]; total_chunks: number }> {
   const res = await fetch(
     `${API_BASE}/api/documents/${encodeURIComponent(filename)}`,
-    { method: "DELETE" }
+    {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    }
   );
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -178,7 +240,9 @@ export async function deleteDocument(
 }
 
 export async function fetchSessions(limit = 10): Promise<{ sessions: Session[] }> {
-  const res = await fetch(`${API_BASE}/api/sessions?limit=${limit}`);
+  const res = await fetch(`${API_BASE}/api/sessions?limit=${limit}`, {
+    headers: getAuthHeaders(),
+  });
   if (!res.ok) throw new Error("Failed to fetch sessions");
   return res.json();
 }
@@ -190,7 +254,7 @@ export async function suggestQuestions(
   try {
     const res = await fetch(`${API_BASE}/api/suggest`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ question, answer }),
     });
     if (!res.ok) return [];

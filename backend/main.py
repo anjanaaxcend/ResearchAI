@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()   # reads backend/.env
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -16,6 +16,7 @@ from typing import List, Optional
 
 from agent import ResearchAgent
 from database import Database
+from auth import get_current_user, create_jwt_token
 
 # ── App setup ──────────────────────────────────────────────────────────
 app = FastAPI(
@@ -61,7 +62,41 @@ class SuggestRequest(BaseModel):
     answer: str
 
 
+class AuthRequest(BaseModel):
+    username: str
+    password: str
+
+
 # ── Routes ─────────────────────────────────────────────────────────────
+@app.post("/api/auth/register")
+async def register(req: AuthRequest):
+    if not req.username.strip() or not req.password.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username and password cannot be empty."
+        )
+    success = db.create_user(req.username, req.password)
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username already exists."
+        )
+    return {"message": "User registered successfully."}
+
+
+@app.post("/api/auth/login")
+async def login(req: AuthRequest):
+    authenticated = db.authenticate_user(req.username, req.password)
+    if not authenticated:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid username or password.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    token = create_jwt_token({"sub": req.username})
+    return {"access_token": token, "token_type": "bearer", "username": req.username}
+
+
 @app.get("/api/health")
 async def health():
     docs = agent.vector_store.get_document_list()
@@ -75,7 +110,10 @@ async def health():
 
 
 @app.post("/api/upload")
-async def upload_documents(files: List[UploadFile] = File(...)):
+async def upload_documents(
+    files: List[UploadFile] = File(...),
+    username: str = Depends(get_current_user)
+):
     results = []
     for file in files:
         if not file.filename:
@@ -92,7 +130,10 @@ async def upload_documents(files: List[UploadFile] = File(...)):
 
 
 @app.post("/api/research")
-async def research(req: QuestionRequest):
+async def research(
+    req: QuestionRequest,
+    username: str = Depends(get_current_user)
+):
     if not req.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
     if not agent.vector_store.chunks:
@@ -111,13 +152,17 @@ async def research(req: QuestionRequest):
         confidence=result["confidence"],
         found=result["found_in_sources"],
         session_id=req.session_id,
+        username=username,
     )
     result["session_id"] = sid
     return result
 
 
 @app.post("/api/research/stream")
-async def research_stream(req: QuestionRequest):
+async def research_stream(
+    req: QuestionRequest,
+    username: str = Depends(get_current_user)
+):
     """Server-Sent Events endpoint — streams answer tokens as they are generated."""
     if not req.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
@@ -156,6 +201,7 @@ async def research_stream(req: QuestionRequest):
                     confidence=confidence,
                     found=found,
                     session_id=req.session_id,
+                    username=username,
                 )
         except Exception as exc:
             print(f"[main] event_generator error: {exc}")
@@ -172,12 +218,12 @@ async def research_stream(req: QuestionRequest):
 
 
 @app.get("/api/documents")
-async def list_documents():
+async def list_documents(username: str = Depends(get_current_user)):
     return {"documents": agent.vector_store.get_document_list()}
 
 
 @app.get("/api/documents/keywords")
-async def document_keywords():
+async def document_keywords(username: str = Depends(get_current_user)):
     """Extract top keywords per document from stored chunks."""
     import re
     from collections import Counter
@@ -211,13 +257,16 @@ async def document_keywords():
 
 
 @app.delete("/api/documents")
-async def clear_documents():
+async def clear_documents(username: str = Depends(get_current_user)):
     agent.vector_store.clear()
     return {"message": "All documents cleared from memory."}
 
 
 @app.delete("/api/documents/{filename}")
-async def delete_document(filename: str):
+async def delete_document(
+    filename: str,
+    username: str = Depends(get_current_user)
+):
     removed = agent.vector_store.remove_document(filename)
     if not removed:
         raise HTTPException(status_code=404, detail=f"Document '{filename}' not found.")
@@ -229,20 +278,29 @@ async def delete_document(filename: str):
 
 
 @app.get("/api/sessions")
-async def get_sessions(limit: int = 20):
-    return {"sessions": db.get_sessions(limit)}
+async def get_sessions(
+    limit: int = 20,
+    username: str = Depends(get_current_user)
+):
+    return {"sessions": db.get_sessions(limit, username=username)}
 
 
 @app.get("/api/sessions/{session_id}")
-async def get_session(session_id: str):
-    session = db.get_session(session_id)
+async def get_session(
+    session_id: str,
+    username: str = Depends(get_current_user)
+):
+    session = db.get_session(session_id, username=username)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found.")
     return session
 
 
 @app.post("/api/suggest")
-async def suggest_questions(req: SuggestRequest):
+async def suggest_questions(
+    req: SuggestRequest,
+    username: str = Depends(get_current_user)
+):
     """Return 3 AI-generated follow-up research questions."""
     import datetime as _dt
     log_file = os.path.join(os.path.dirname(__file__), "suggest_debug.log")
