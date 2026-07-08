@@ -1,0 +1,14 @@
+{
+  "name": "rooman-research-agent",
+  "version": "1.0.0",
+  "description": "Research Agent with Citations — NVIDIA NIM + Next.js + FastAPI",
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && venv\\Scripts\\python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload",
+    "install:frontend": "cd frontend && npm install",
+    "install:backend": "cd backend && venv\\Scripts\\pip install -r requirements.txt",
+    "start": "start cmd /k \"cd backend && venv\\Scripts\\python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload\" && cd frontend && npm run dev"
+  },
+  "author": "Rooman AI Challenge",
+  "license": "MIT"
+}

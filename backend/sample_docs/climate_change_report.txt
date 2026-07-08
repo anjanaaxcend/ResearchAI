@@ -1,0 +1,38 @@
+CLIMATE CHANGE: SCIENCE, IMPACTS, AND MITIGATION STRATEGIES
+A Comprehensive Report — 2024 Edition
+
+EXECUTIVE SUMMARY
+
+Climate change represents one of the most urgent and complex challenges facing humanity in the 21st century. The scientific consensus, supported by thousands of peer-reviewed studies and the Intergovernmental Panel on Climate Change (IPCC), establishes beyond reasonable doubt that human activities are the primary driver of observed warming since the mid-20th century. Global average surface temperatures have risen approximately 1.1°C above pre-industrial levels (1850–1900 baseline), and without immediate and large-scale reduction in greenhouse gas emissions, warming is projected to reach 1.5°C as early as 2030–2040.
+
+1. CAUSES OF CLIMATE CHANGE
+
+The primary cause of current climate change is the burning of fossil fuels—coal, oil, and natural gas—which releases carbon dioxide (CO2) and other greenhouse gases into the atmosphere. Greenhouse gases trap outgoing infrared radiation from Earth's surface, creating the "greenhouse effect" that warms the planet. CO2 is the most significant anthropogenic greenhouse gas, accounting for approximately 76% of global greenhouse gas emissions in CO2-equivalent terms.
+
+Additional significant contributors include: methane (CH4), primarily from livestock agriculture, rice paddies, landfills, and natural gas extraction, which is 84 times more potent than CO2 over a 20-year period; nitrous oxide (N2O), largely from agricultural fertilizers and industrial processes; and fluorinated gases used in refrigeration and manufacturing. Deforestation is another major factor, as forests act as carbon sinks and their removal releases stored CO2 while reducing future carbon absorption capacity.
+
+Industrial processes, cement production, and land-use changes collectively account for a significant share of global emissions. The largest emitting sectors are electricity and heat production (25%), agriculture, forestry and land use (24%), industry (21%), transportation (14%), and buildings (6%), according to the IPCC Sixth Assessment Report.
+
+2. IMPACTS OF CLIMATE CHANGE
+
+The consequences of climate change are already being observed worldwide and are expected to intensify. Rising sea levels threaten coastal communities globally — sea levels have risen by approximately 20 cm since 1900, and the rate is accelerating. Thermal expansion of ocean water and melting of ice sheets in Greenland and Antarctica are the primary contributors.
+
+Extreme weather events are becoming more frequent and intense. Heatwaves, once considered 50-year events, are now occurring every 10 years on average at current warming levels. Precipitation patterns are shifting, with some regions experiencing severe droughts while others face increased flooding. The Atlantic hurricane season has shifted toward more Category 4 and 5 storms as warmer ocean temperatures provide more energy to tropical cyclones.
+
+Biodiversity loss is accelerating: approximately one million species face extinction risk due to climate change combined with habitat destruction. Coral reef systems, which support 25% of all marine species, face bleaching and death as ocean temperatures rise and acidification increases. Ecosystem disruption cascades through food webs, threatening fisheries and agricultural systems that billions of people depend on.
+
+3. RENEWABLE ENERGY AND MITIGATION
+
+The transition to renewable energy is central to climate change mitigation. Solar photovoltaic (PV) and wind energy have experienced dramatic cost reductions: solar PV costs fell by 89% between 2010 and 2022, making it the cheapest electricity source in history in many regions. Wind energy costs fell by 70% in the same period. Global renewable energy capacity additions reached a record 295 GW in 2022, with solar and wind accounting for 90% of new additions.
+
+Energy efficiency improvements across buildings, industry, and transportation represent the most cost-effective near-term mitigation strategy. Electrification of transport—through electric vehicles (EVs)—combined with a clean electricity grid can eliminate transportation emissions. By 2023, EVs accounted for approximately 14% of new car sales globally, up from less than 1% in 2015.
+
+Carbon capture and storage (CCS) technologies aim to remove CO2 from industrial processes or directly from the atmosphere (Direct Air Capture, DAC). However, CCS remains expensive—DAC currently costs $300–$1000 per tonne of CO2—and is not yet deployed at scale. Nature-based solutions, including reforestation, soil carbon sequestration, and wetland restoration, offer complementary pathways.
+
+4. INTERNATIONAL AGREEMENTS AND POLICY
+
+The Paris Agreement (2015) represents the most significant international climate treaty, with 195 signatories committing to holding global warming "well below 2°C above pre-industrial levels" and pursuing efforts to limit it to 1.5°C. Each country submits Nationally Determined Contributions (NDCs) detailing emission reduction targets and climate action plans, which are reviewed and strengthened every five years.
+
+Carbon pricing mechanisms—carbon taxes and cap-and-trade systems—are policy tools that put a price on carbon emissions to incentivize reduction. As of 2023, approximately 70 carbon pricing schemes cover about 23% of global greenhouse gas emissions. The EU Emissions Trading System (EU ETS) is the largest carbon market, covering approximately 40% of EU greenhouse gas emissions. Carbon prices vary widely, from a few dollars per tonne to over $100 per tonne in some jurisdictions.
+
+Climate justice and equity are increasingly recognized as central to climate policy. Developing nations, which contribute least to cumulative emissions, are often most vulnerable to climate impacts. Climate finance—developed countries providing $100 billion annually to developing nations for adaptation and mitigation—was a key Paris Agreement commitment that has not yet been fully met.

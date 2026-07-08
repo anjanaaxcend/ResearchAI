@@ -1,0 +1,45 @@
+ARTIFICIAL INTELLIGENCE FUNDAMENTALS: A COMPREHENSIVE OVERVIEW
+
+1. INTRODUCTION TO NEURAL NETWORKS
+
+Neural networks are computational systems loosely inspired by the biological neural networks in the human brain. They consist of layers of interconnected nodes (neurons) that process information using connectionist approaches to computation. A neural network learns by adjusting the weights of connections between neurons based on the data it processes. The primary goal is to minimize a loss function that measures the discrepancy between the network's predictions and actual outcomes.
+
+Deep learning refers to neural networks with many hidden layers (hence "deep"). These deep architectures enable the model to learn hierarchical representations of data, where lower layers capture simple features (e.g., edges in images) and higher layers capture complex abstractions (e.g., faces, objects, or semantic concepts in text). Deep learning has become the dominant approach in computer vision, natural language processing, and speech recognition.
+
+2. TRANSFORMERS AND THE ATTENTION MECHANISM
+
+The Transformer architecture, introduced in the landmark 2017 paper "Attention Is All You Need" by Vaswani et al., revolutionized natural language processing. Unlike earlier recurrent neural networks (RNNs), transformers process all tokens in a sequence simultaneously using a mechanism called self-attention. Self-attention allows each token to weigh the importance of every other token in the sequence, enabling the model to capture long-range dependencies efficiently.
+
+The attention mechanism computes three matrices from the input: Query (Q), Key (K), and Value (V). The attention score is computed as: Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) * V, where d_k is the dimensionality of the key vectors. This scaled dot-product attention allows the model to dynamically focus on the most relevant parts of the input.
+
+Multi-head attention extends this by running multiple attention operations in parallel, each with different learned linear projections. The outputs are concatenated and projected again, enabling the model to jointly attend to information from different representation subspaces. Transformers also use positional encodings to inject information about the order of tokens, since unlike RNNs, they have no inherent notion of sequence position.
+
+3. LARGE LANGUAGE MODELS (LLMs)
+
+Large Language Models (LLMs) are transformer-based models trained on massive corpora of text. They use unsupervised pre-training—specifically predicting the next token in a sequence (autoregressive language modeling)—to learn rich representations of language. Notable examples include GPT-4 (OpenAI), LLaMA 3 (Meta), Claude (Anthropic), and Gemini (Google DeepMind).
+
+LLMs exhibit emergent capabilities: behaviors that arise only at scale and were not explicitly trained for. These include few-shot learning (performing tasks with only a few examples in the prompt), chain-of-thought reasoning, code generation, and mathematical problem-solving. Emergent abilities appear unpredictably as model size increases, typically measured in billions of parameters.
+
+Instruction tuning and Reinforcement Learning from Human Feedback (RLHF) are fine-tuning techniques used after pre-training to align LLMs with human preferences. RLHF involves training a reward model from human comparisons of model outputs, then using reinforcement learning to fine-tune the LLM to maximize rewards. This dramatically improves the usefulness, harmlessness, and honesty of model outputs.
+
+4. RETRIEVAL-AUGMENTED GENERATION (RAG)
+
+Retrieval-Augmented Generation (RAG) is a technique that enhances LLMs with external knowledge retrieval. In RAG, a user query is first used to retrieve relevant passages from a knowledge base (using dense or sparse retrieval). These retrieved passages are then included in the prompt alongside the query, allowing the LLM to ground its responses in retrieved factual content rather than relying solely on parametric memory.
+
+RAG addresses two key limitations of standard LLMs: knowledge cutoff (the model only knows information from its training data) and hallucination (the model generates plausible-sounding but false information). By grounding responses in retrieved documents, RAG systems produce more factually accurate, up-to-date, and verifiable answers.
+
+The retrieval step typically involves embedding documents into a high-dimensional vector space and using approximate nearest-neighbor search (e.g., FAISS, Pinecone, Weaviate) to find the most relevant passages for a given query. Dense retrieval models like DPR (Dense Passage Retrieval) or NVIDIA's nv-embedqa-e5-v5 are commonly used for this purpose.
+
+5. HALLUCINATION IN AI SYSTEMS
+
+Hallucination is a critical challenge in large language models, referring to the generation of confident but factually incorrect or completely fabricated content. LLMs hallucinate because they are trained to generate statistically plausible text, not necessarily truthful text. Hallucination occurs in multiple forms: factual errors, invented citations, fabricated names, and incorrect numerical data.
+
+Mitigation strategies include: grounding outputs in retrieved documents (RAG), training with factuality-focused feedback signals, using uncertainty quantification to flag low-confidence outputs, and implementing verification pipelines that cross-check model claims against external sources. Citation-based systems that require models to attribute each claim to a specific source are among the most effective ways to reduce hallucination in production systems.
+
+6. VECTOR DATABASES AND EMBEDDINGS
+
+Embeddings are dense vector representations of text, images, or other data in a high-dimensional space. Similar items are placed close together in this space, enabling semantic search and similarity comparison. Word embeddings (Word2Vec, GloVe) were early examples, but modern transformer-based embeddings (e.g., sentence-transformers, OpenAI text-embedding-3, NVIDIA nv-embedqa-e5-v5) capture full sentence and paragraph semantics.
+
+Vector databases are specialized systems optimized for storing and querying embeddings. FAISS (Facebook AI Similarity Search) is a popular open-source library for efficient similarity search in high-dimensional spaces. It supports various index types: IndexFlatL2 (exact search), IndexIVFFlat (approximate, clustered), and IndexHNSW (hierarchical navigable small world graphs). For production RAG systems, managed vector databases like Pinecone, Weaviate, or Qdrant are commonly used due to their scalability and real-time update capabilities.
+
+The embedding dimension is a key parameter. NVIDIA's nv-embedqa-e5-v5 outputs 1024-dimensional vectors and is specifically optimized for retrieval tasks with separate "passage" and "query" input types, enabling asymmetric search where the query and document embeddings are optimized differently.
