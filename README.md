@@ -21,13 +21,13 @@ ResearchAI is a full-stack RAG (Retrieval-Augmented Generation) system that:
 
 ---
 
-## Why Custom RAG vs. General AI Assistants (ChatGPT/Gemini/Claude)?
+## How This Tool Differs from ChatGPT, Gemini, and Claude
 
-Unlike generalized consumer AI models that accept uploads but synthesize answers loosely, this agent is built for high-verifiability research:
+When you upload files to consumer AI platforms like ChatGPT, Gemini, or Claude, they treat the documents as general conversation background. This tool is built specifically as a **trusted document auditor**:
 
-1. **Deterministic, Clickable Citations:** General assistants can still hallucinate or cite incorrectly. This agent enforces strict FAISS semantic retrieval constraints. If the data is not in the source text, it refuses to answer. Every claim links to the exact paragraph chunk, which can be instantly highlighted and validated in the UI.
-2. **Local Processing & Data Privacy:** Consumer AI services upload your files to external cloud servers, which may use your data for training. This agent parses, chunks, and indexes files locally, utilizing a secure local vector store.
-3. **No Context Limits:** Large language models have a limited tokens capacity. If you upload thousands of pages of research, generalized chatbots will fail or truncate. This system scales indefinitely by only fetching the top-k most relevant matches for the final response.
+1. **Zero Guesswork (Clickable Proof):** Standard AI chatbots can hallucinate facts that sound correct but are completely made up. This tool strictly restricts the AI to the content of your uploaded files—if the answer isn't in your files, it will tell you. Every fact in the answer includes a clickable source tag that instantly lets you inspect the exact sentence in the document.
+2. **Absolute Data Privacy:** General AI chatbots upload your sensitive PDFs or reports to external cloud servers, where they may be stored or used to train their models. This tool keeps your documents private, processing and indexing them locally.
+3. **No Page or File Limits:** General chatbots will fail, crash, or start "forgetting" facts if you upload multiple massive documents or manuals. This tool scales easily to handle hundreds of pages because it splits files and only reads the relevant paragraphs needed to answer your specific question.
 
 ---
 
